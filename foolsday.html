@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>System Alert</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+    body {
+      background: #0a0a0a;
+      color: #00ff41;
+      font-family: 'Courier New', monospace;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+ 
+    #matrix-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      opacity: 0.15;
+    }
+ 
+    #container {
+      position: relative;
+      z-index: 10;
+      width: 90%;
+      max-width: 750px;
+      background: rgba(0,0,0,0.85);
+      border: 2px solid #00ff41;
+      border-radius: 6px;
+      padding: 30px;
+      box-shadow: 0 0 40px #00ff4155, inset 0 0 20px #00000088;
+    }
+ 
+    .skull {
+      text-align: center;
+      font-size: 60px;
+      animation: pulse 1s infinite;
+    }
+ 
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.05); }
+    }
+ 
+    h1 {
+      text-align: center;
+      color: #ff0000;
+      font-size: 1.6rem;
+      margin: 15px 0 5px;
+      text-shadow: 0 0 10px #ff0000;
+      letter-spacing: 3px;
+    }
+ 
+    .subtitle {
+      text-align: center;
+      color: #ff6600;
+      font-size: 0.85rem;
+      margin-bottom: 25px;
+      letter-spacing: 2px;
+    }
+ 
+    #log {
+      background: #000;
+      border: 1px solid #00ff4155;
+      border-radius: 4px;
+      padding: 15px;
+      height: 220px;
+      overflow-y: auto;
+      font-size: 0.78rem;
+      line-height: 1.7;
+      color: #00ff41;
+    }
+ 
+    #log::-webkit-scrollbar { width: 4px; }
+    #log::-webkit-scrollbar-thumb { background: #00ff41; }
+ 
+    .log-line { display: block; }
+    .log-line.warn { color: #ffcc00; }
+    .log-line.danger { color: #ff4444; }
+    .log-line.success { color: #00ffcc; }
+ 
+    #progress-label {
+      margin: 20px 0 6px;
+      font-size: 0.8rem;
+      color: #aaa;
+      letter-spacing: 1px;
+    }
+ 
+    #progress-bar-wrap {
+      width: 100%;
+      background: #111;
+      border: 1px solid #00ff4155;
+      border-radius: 3px;
+      height: 22px;
+      overflow: hidden;
+    }
+ 
+    #progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff0000, #ff6600);
+      transition: width 0.3s ease;
+      box-shadow: 0 0 10px #ff0000;
+    }
+ 
+    #status-text {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #ff4444;
+      min-height: 20px;
+      animation: blink 0.8s step-end infinite;
+    }
+ 
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+ 
+    #ip-box {
+      margin-top: 18px;
+      padding: 12px;
+      border: 1px dashed #ff4444;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      color: #ff6600;
+      line-height: 1.9;
+    }
+ 
+    #ip-box span { color: #fff; }
+ 
+    /* REVEAL */
+    #reveal {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+ 
+    #reveal .emoji { font-size: 80px; }
+    #reveal h2 {
+      font-size: 2.5rem;
+      color: #00ff41;
+      margin: 20px 0 10px;
+      text-shadow: 0 0 20px #00ff41;
+      letter-spacing: 4px;
+    }
+    #reveal p {
+      color: #aaa;
+      font-size: 1rem;
+      margin-top: 10px;
+    }
+ 
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+ 
+<canvas id="matrix-bg"></canvas>
+ 
+<div id="container">
+  <!-- PRANK SCREEN -->
+  <div id="prank-screen">
+    <div class="skull">💀</div>
+    <h1>⚠ SYSTEM COMPROMISED ⚠</h1>
+    <p class="subtitle">UNAUTHORIZED ACCESS DETECTED</p>
+ 
+    <div id="log"></div>
+ 
+    <div id="progress-label">EXFILTRATING DATA... DO NOT CLOSE</div>
+    <div id="progress-bar-wrap">
+      <div id="progress-bar"></div>
+    </div>
+ 
+    <div id="status-text">ESTABLISHING REMOTE CONNECTION...</div>
+ 
+    <div id="ip-box">
+      📡 Attacker IP: <span id="fake-ip">---.---.---.---</span><br>
+      📂 Files targeted: <span id="file-count">0</span> found<br>
+      🔑 Passwords captured: <span id="pass-count">0</span><br>
+      📍 Location: <span id="fake-location">Resolving...</span>
+    </div>
+  </div>
+ 
+  <!-- REVEAL -->
+  <div id="reveal">
+    <div class="emoji">😂</div>
+    <h2>APRIL FOOLS!</h2>
+    <p>You've been pranked! Nothing happened — your device is totally safe. 🎉</p>
+    <p style="margin-top:10px; color:#00ff41;">Happy April 1st! 🐟</p>
+  </div>
+</div>
+ 
+<script>
+  // --- Matrix Rain ---
+  const canvas = document.getElementById('matrix-bg');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const cols = Math.floor(canvas.width / 16);
+  const drops = Array(cols).fill(1);
+  function drawMatrix() {
+    ctx.fillStyle = 'rgba(0,0,0,0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#00ff41';
+    ctx.font = '14px monospace';
+    drops.forEach((y, i) => {
+      const char = String.fromCharCode(0x30A0 + Math.random() * 96);
+      ctx.fillText(char, i * 16, y * 16);
+      if (y * 16 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    });
+  }
+  setInterval(drawMatrix, 50);
+ 
+  // --- Fake log lines ---
+  const logLines = [
+    { text: '[00:00:01] Initializing remote payload...', cls: '' },
+    { text: '[00:00:02] Bypassing firewall... SUCCESS', cls: 'warn' },
+    { text: '[00:00:03] Injecting exploit into browser process...', cls: '' },
+    { text: '[00:00:04] Kernel access granted. Root privileges obtained.', cls: 'danger' },
+    { text: '[00:00:05] Scanning local drive for sensitive files...', cls: '' },
+    { text: '[00:00:06] Found: passwords.txt, banking_info.xlsx, photos/', cls: 'danger' },
+    { text: '[00:00:07] Enumerating browser saved passwords...', cls: '' },
+    { text: '[00:00:08] Chrome passwords: 47 extracted ✓', cls: 'danger' },
+    { text: '[00:00:09] Capturing webcam stream...', cls: 'warn' },
+    { text: '[00:00:10] Geolocating device via IP triangulation...', cls: '' },
+    { text: '[00:00:11] Uploading data to remote server...', cls: 'danger' },
+    { text: '[00:00:12] Disabling antivirus... done.', cls: 'danger' },
+    { text: '[00:00:13] Installing persistence backdoor...', cls: 'warn' },
+    { text: '[00:00:14] Data transfer: 87% complete', cls: '' },
+    { text: '[00:00:15] All files secured. Connection maintained.', cls: 'success' },
+  ];
+ 
+  const log = document.getElementById('log');
+  const progressBar = document.getElementById('progress-bar');
+  const statusText = document.getElementById('status-text');
+  const fakeIp = document.getElementById('fake-ip');
+  const fileCount = document.getElementById('file-count');
+  const passCount = document.getElementById('pass-count');
+  const fakeLocation = document.getElementById('fake-location');
+ 
+  // Random fake IP
+  fakeIp.textContent = [
+    Math.floor(Math.random()*200+10),
+    Math.floor(Math.random()*255),
+    Math.floor(Math.random()*255),
+    Math.floor(Math.random()*255)
+  ].join('.');
+ 
+  const locations = ['Moscow, Russia 🇷🇺', 'Bucharest, Romania 🇷🇴', 'Beijing, China 🇨🇳', 'Lagos, Nigeria 🇳🇬', 'Pyongyang, DPRK 🇰🇵'];
+  setTimeout(() => {
+    fakeLocation.textContent = locations[Math.floor(Math.random() * locations.length)];
+  }, 3000);
+ 
+  let lineIndex = 0;
+  let files = 0;
+  let passes = 0;
+ 
+  function addLine() {
+    if (lineIndex >= logLines.length) return;
+    const { text, cls } = logLines[lineIndex];
+    const span = document.createElement('span');
+    span.className = 'log-line ' + cls;
+    span.textContent = '> ' + text;
+    log.appendChild(span);
+    log.scrollTop = log.scrollHeight;
+ 
+    // Update progress
+    const pct = Math.min(100, Math.round(((lineIndex + 1) / logLines.length) * 100));
+    progressBar.style.width = pct + '%';
+ 
+    // Update counters
+    if (lineIndex > 3) { files += Math.floor(Math.random() * 80 + 20); fileCount.textContent = files; }
+    if (lineIndex === 7) { passes = 47; passCount.textContent = passes; }
+ 
+    // Update status
+    const statuses = [
+      'ESTABLISHING REMOTE CONNECTION...',
+      'BYPASSING SECURITY PROTOCOLS...',
+      'EXTRACTING SENSITIVE DATA...',
+      'UPLOADING TO REMOTE SERVER...',
+      'TRANSFER COMPLETE. COVERING TRACKS...'
+    ];
+    statusText.textContent = statuses[Math.min(Math.floor(lineIndex / 3), statuses.length - 1)];
+ 
+    lineIndex++;
+  }
+ 
+  // Run log lines with delay
+  let delay = 0;
+  logLines.forEach((_, i) => {
+    delay += Math.random() * 600 + 400;
+    setTimeout(addLine, delay);
+  });
+ 
+  // Reveal after all lines + a pause
+  setTimeout(() => {
+    document.getElementById('prank-screen').style.display = 'none';
+    document.getElementById('reveal').style.display = 'block';
+  }, delay + 3000);
+</script>
+</body>
+</html>
